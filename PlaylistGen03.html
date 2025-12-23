@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristischer Playlist Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: #000;
+            color: #fff;
+        }
+        .neon-border {
+            box-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #fff, 0 0 20px #0ff, 0 0 35px #0ff, 0 0 40px #0ff, 0 0 50px #0ff, 0 0 75px #0ff;
+        }
+        .neon-text {
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #fff, 0 0 20px #ff00de, 0 0 35px #ff00de, 0 0 40px #ff00de, 0 0 50px #ff00de, 0 0 75px #ff00de;
+        }
+        @keyframes glitch {
+            0% {
+                transform: translate(0)
+            }
+            20% {
+                transform: translate(-5px, 5px)
+            }
+            40% {
+                transform: translate(-5px, -5px)
+            }
+            60% {
+                transform: translate(5px, 5px)
+            }
+            80% {
+                transform: translate(5px, -5px)
+            }
+            to {
+                transform: translate(0)
+            }
+        }
+        .glitch {
+            animation: glitch 1s linear infinite;
+        }
+        .song-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 10px 0;
+            padding: 15px;
+            border: 2px solid #0ff;
+            border-radius: 5px;
+            cursor: move;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .song-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+        }
+        .sortable-ghost {
+            opacity: 0.4;
+        }
+        .sortable-drag {
+            opacity: 0.8;
+            background-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 15px #f0f, 0 0 25px #f0f;
+        }
+        .remove-song {
+            color: #ff00de;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .remove-song:hover {
+            color: #ff60e7;
+            text-shadow: 0 0 5px #ff00de, 0 0 10px #ff00de;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-black">
+
+    <div class="relative w-full max-w-4xl p-8 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-800 via-violet-900 to-blue-900 opacity-50"></div>
+        <div class="relative z-10 bg-black bg-opacity-70 p-8 rounded-3xl neon-border">
+            <h1 class="text-6xl font-bold text-center mb-12 neon-text glitch">Playlist Generator</h1>
+
+            <div class="mb-8 relative">
+                <label for="user-input" class="block text-lg font-medium text-blue-300 mb-2">Idee für die Playlist:</label>
+                <input type="text" id="user-input" name="user-input" class="w-full px-4 py-3 bg-transparent border-2 border-blue-500 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-white placeholder-blue-300" placeholder="z.B. Cyberpunk Nightride">
+            </div>
+
+            <button id="generate-button" class="w-full bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 text-white py-4 rounded-full font-bold text-xl mb-8 hover:from-pink-600 hover:via-red-600 hover:to-yellow-600 transition duration-300 transform hover:scale-105">
+                Playlist generieren
+            </button>
+
+            <div class="mb-8">
+                <label for="playlist-name" class="block text-lg font-medium text-pink-300 mb-2">Playlist Name:</label>
+                <input type="text" id="playlist-name" name="playlist-name" class="w-full px-4 py-3 bg-transparent border-2 border-pink-500 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white">
+            </div>
+
+            <div class="mb-8">
+                <label for="playlist-description" class="block text-lg font-medium text-yellow-300 mb-2">Beschreibung:</label>
+                <input type="text" id="playlist-description" name="playlist-description" class="w-full px-4 py-3 bg-transparent border-2 border-yellow-500 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-white">
+            </div>
+
+            <div class="mb-8">
+                <label for="song-list" class="block text-lg font-medium text-green-300 mb-2">Generierte Songs:</label>
+                <p class="text-blue-300 italic mb-2">Tip: Sie können die Songs per Drag & Drop neu anordnen oder entfernen.</p>
+                <ul id="song-list" class="bg-transparent border-2 border-green-500 rounded-lg p-4 min-h-[200px]"></ul>
+            </div>
+
+            <button id="upload-button" class="w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white py-4 rounded-full font-bold text-xl hover:from-purple-600 hover:to-indigo-600 transition duration-300 transform hover:scale-105">
+                Playlist an Spotify übertragen
+            </button>
+
+            <div id="upload-status" class="mt-6 text-sm space-y-2"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+    <script>
+        // Relative URL verwenden - funktioniert wenn HTML vom gleichen Server ausgeliefert wird
+        const API_BASE_URL = '';
+
+        document.getElementById('generate-button').addEventListener('click', async function() {
+            const userInput = document.getElementById('user-input').value;
+            if (!userInput) {
+                alert("Bitte geben Sie eine Idee für die Playlist ein.");
+                return;
+            }
+
+            const generateButton = this;
+            generateButton.disabled = true;
+            generateButton.innerHTML = '<i class="fas fa-meteor fa-spin mr-2"></i> Generiere...';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/generate-playlist`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: userInput })
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errText}`);
+                }
+
+                const data = await response.json();
+
+                document.getElementById('playlist-name').value = data.playlistName;
+                document.getElementById('playlist-description').value = data.playlistDescription;
+
+                const songList = document.getElementById('song-list');
+                songList.innerHTML = '';
+                data.songs.forEach((song, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'song-item';
+
+                    // Falls song ein Objekt ist:
+                    const title = typeof song === 'string' ? song : `${song.title} - ${song.artist}`;
+
+                    li.innerHTML = `
+                        <span>${title}</span>
+                        <i class="fas fa-times remove-song" aria-label="Lied entfernen"></i>
+                    `;
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('aria-grabbed', 'false');
+                    li.setAttribute('tabindex', '0');
+                    songList.appendChild(li);
+                });
+
+
+                // Initialisiere Sortable für die Songliste
+                new Sortable(songList, {
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    dragClass: 'sortable-drag'
+                });
+
+                // Event-Listener für das Entfernen von Songs
+                songList.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('remove-song')) {
+                        e.target.closest('.song-item').remove();
+                    }
+                });
+            } catch (error) {
+                console.error("Fehler bei der Playlist-Generierung:", error);
+                alert(`Es gab einen Fehler bei der Generierung der Playlist.\n${error.message}`);
+            } finally {
+                generateButton.disabled = false;
+                generateButton.innerHTML = 'Playlist generieren';
+            }
+        });
+
+        document.getElementById('upload-button').addEventListener('click', async function() {
+            const playlistName = document.getElementById('playlist-name').value;
+            const playlistDescription = document.getElementById('playlist-description').value;
+            const songItems = document.querySelectorAll('#song-list .song-item');
+            const songs = Array.from(songItems).map(item => item.querySelector('span').textContent);
+
+            if (!playlistName || !playlistDescription || songs.length === 0) {
+                alert("Bitte generieren Sie zuerst eine Playlist.");
+                return;
+            }
+
+            const uploadButton = this;
+            uploadButton.disabled = true;
+            uploadButton.innerHTML = '<i class="fas fa-upload fa-spin mr-2"></i> Lade hoch...';
+            const statusDiv = document.getElementById('upload-status');
+            statusDiv.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/upload-playlist`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name: playlistName, description: playlistDescription, songs: songs })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Netzwerkantwort war nicht ok');
+                }
+
+                const result = await response.json();
+                const accepted = Array.isArray(result.accepted) ? result.accepted : [];
+                const skipped = Array.isArray(result.skipped) ? result.skipped : [];
+
+                let html = '';
+                html += `<div class="text-lg font-semibold text-green-300">${result.message || 'Upload abgeschlossen'}</div>`;
+
+                if (accepted.length) {
+                    html += '<div class="border border-green-700 bg-green-900/40 rounded-lg p-3"><div class="text-green-300 font-semibold mb-1">Übernommen:</div><ul class="space-y-1">';
+                    accepted.forEach(item => {
+                        const reqTitle = item.requested?.title || '';
+                        const reqArtist = item.requested?.artist || '';
+                        const addTitle = item.added?.title || '';
+                        const addArtist = item.added?.artist || '';
+                        const attempts = item.attempts || 1;
+                        html += `<li class="text-green-100">✔️ ${reqTitle} ${reqArtist ? '– ' + reqArtist : ''} <span class="text-xs text-green-200">(Spotify: ${addTitle}${addArtist ? ' – ' + addArtist : ''}, Versuche: ${attempts})</span></li>`;
+                    });
+                    html += '</ul></div>';
+                }
+
+                if (skipped.length) {
+                    html += '<div class="border border-red-700 bg-red-900/40 rounded-lg p-3"><div class="text-red-300 font-semibold mb-1">Übersprungen:</div><ul class="space-y-1">';
+                    skipped.forEach(item => {
+                        const reqTitle = item.requested?.title || '';
+                        const reqArtist = item.requested?.artist || '';
+                        const reason = item.reason || 'Keine Übereinstimmung';
+                        html += `<li class="text-red-100">❌ ${reqTitle} ${reqArtist ? '– ' + reqArtist : ''} <span class="text-xs text-red-200">(Grund: ${reason})</span></li>`;
+                    });
+                    html += '</ul></div>';
+                }
+
+                statusDiv.innerHTML = html;
+            } catch (error) {
+                console.error("Fehler beim Hochladen der Playlist:", error);
+                alert("Es gab einen Fehler beim Hochladen der Playlist. Bitte versuchen Sie es erneut.");
+                document.getElementById('upload-status').innerHTML = '<div class="text-red-300 font-semibold">Fehler beim Hochladen.</div>';
+            } finally {
+                uploadButton.disabled = false;
+                uploadButton.innerHTML = 'Playlist an Spotify übertragen';
+            }
+        });
+    </script>
+</body>
+</html>

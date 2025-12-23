@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Michael's Server Portal</title>
+  <style>
+    /* Basis-Reset für konsistentes Styling */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Hintergrund und Schrift */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      background: radial-gradient(circle at top right, #ff7e5f, #feb47b);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Unscharfe farbige Kreise im Hintergrund */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.6;
+    }
+
+    .orb1 {
+      width: 200px;
+      height: 200px;
+      background: #ff9966;
+      top: 10%;
+      left: 80%;
+    }
+
+    .orb2 {
+      width: 150px;
+      height: 150px;
+      background: #ff5e62;
+      bottom: 15%;
+      right: 70%;
+    }
+
+    /* Glaskarten-Effekt (Frosted Glass Look) */
+    .glass {
+      position: relative;
+      margin: 100px auto;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      text-align: center;
+    }
+
+    /* Navigation oben */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      font-weight: bold;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    nav a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* App-Kacheln */
+    .apps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .app-tile {
+      width: 200px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #f0f0f0;
+      text-decoration: none;
+      text-shadow: 0 0 5px rgba(0,0,0,0.6);
+      transition: transform 0.3s ease;
+    }
+
+    .app-tile:hover {
+      transform: scale(1.05);
+      text-shadow: 0 0 10px #fff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Farbige Hintergrund-Orbs -->
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="glass">
+    <!-- Navigation oben mit Links zu anderen Seiten -->
+    <nav>
+      <a href="#">Home</a> <!-- Startseite -->
+      <a href="/Tagebuch.html">Tagebuch</a> <!-- Persönliches digitales Tagebuch -->
+      <a href="/PlaylistGen03.html">Playlist</a> <!-- Spotify Playlist Generator -->
+      <a href="#">Mehr</a> <!-- Erweiterbar -->
+    </nav>
+
+    <h1 style="margin-bottom: 20px;">Willkommen auf deinem Server, Michael!</h1>
+    <p style="margin-bottom: 30px;">Wähle eine Anwendung:</p>
+
+    <!-- App-Kacheln: jede verlinkt zu einer lokalen Web-App -->
+    <div class="apps">
+      <a href="/Tagebuch.html" class="app-tile">📔 Tagebuch</a> <!-- Öffnet dein digitales Tagebuch -->
+      <a href="/PlaylistGen03.html" class="app-tile">🎵 Spotify Generator</a> <!-- Erzeugt Playlists -->
+      <a href="/tempdruck.html" class="app-tile">🌡️ Temp/Druck</a>
+      <a href="http://100.73.51.13:5050/ledcontrol/index.html" class="app-tile">💡 LED Control</a> <!-- LED-Matrix Steuerung -->
+      <!-- Neuer Ansatz, funktioniert aber noch nicht
+      <a href="http://100.73.51.13:5053/index.html" class="app-tile">🎶 Musikbibliothek</a>
+      Navigation oben mit Links zu anderen Seiten -->
+
+      <a href="http://100.73.51.13:5051/index.html" class="app-tile">🎶 Musikbibliothek</a>
+      <a href="http://100.73.51.13:5055/temp" class="app-tile">🌡️ CPU Temperatur</a>
+
+
+    </div>
+  </div>
+</body>
+</html>

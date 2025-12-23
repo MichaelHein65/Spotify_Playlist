@@ -1,0 +1,21 @@
+# Python / Venv
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+
+# Secrets / Tokens
+spotify.env
+*.env
+spotify_tokens.json
+
+# Persönliche Daten
+20*/
+
+# Temporär/OS-spezifisch
+.smbdelete*
+*.docx
+*.textClipping
